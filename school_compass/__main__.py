@@ -76,6 +76,7 @@ def main() -> int:
                 ("forget", "name: words — remove facts"),
                 ("review", "Re-post unconfirmed facts with buttons"),
                 ("digest", "What's coming up in the next two weeks"),
+                ("dates", "Every date on record, oldest first"),
                 ("notify", "Which messages the bot may send"),
                 ("kids", "Configured kids and sources"),
                 ("status", "Usage, last run, counts"),

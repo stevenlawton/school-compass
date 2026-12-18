@@ -73,7 +73,7 @@ def test_help_lists_commands(tmp_path):
     cmd, store, profiles, telegram, wake = _commander(tmp_path)
     cmd.handle(_msg("/help"))
     assert telegram.sent[0][0] == "html"
-    for name in ("/profile", "/learn", "/forget", "/status", "/run", "/replay", "/kids"):
+    for name in ("/profile", "/learn", "/forget", "/status", "/run", "/replay", "/kids", "/dates"):
         assert name in telegram.sent[0][1]
 
 
@@ -101,6 +101,34 @@ def test_profile_shows_one_or_all(tmp_path):
     assert "Sam" in text and "nothing yet" in text
     cmd.handle(_msg("/profile Bob"))
     assert "Unknown" in telegram.sent[-1][1]
+
+
+def test_dates_lists_every_date_including_past(tmp_path):
+    cmd, store, profiles, telegram, wake = _commander(tmp_path)
+    store.record_event(message_id="<m>", title="Sports day", date=date(2026, 9, 1),
+                       kids=("Alex",), source="School")
+    store.record_event(message_id="<m>", title="Nativity", date=date(2026, 12, 17),
+                       start_time="14:30")
+    cmd.handle(_msg("/dates"))
+    text = "\n".join(t for _, t in telegram.sent)
+    assert "Sports day" in text and "Nativity" in text
+    assert "14:30" in text and "Alex" in text
+
+
+def test_dates_reports_nothing_when_empty(tmp_path):
+    cmd, store, profiles, telegram, wake = _commander(tmp_path)
+    cmd.handle(_msg("/dates"))
+    assert "Nothing" in telegram.sent[-1][1]
+
+
+def test_dates_splits_long_lists_across_messages(tmp_path):
+    cmd, store, profiles, telegram, wake = _commander(tmp_path)
+    for i in range(200):
+        store.record_event(message_id="<m>", date=date(2026, 9, 1) + timedelta(days=i),
+                           title=f"Event number {i} with a reasonably long title to fill space")
+    cmd.handle(_msg("/dates"))
+    assert len(telegram.sent) > 1
+    assert all(len(t) <= 4096 for _, t in telegram.sent)
 
 
 def test_kids_lists_config(tmp_path):

@@ -251,7 +251,7 @@ the container's own addresses and 169.254.169.254, and fails on any canary hit.
 ## Telegram commands
 
 The bot listens in the configured chat. `/help` lists them: `/profile [name]`,
-`/learn name: fact`, `/forget name: words`, `/review [name]`, `/digest`, `/notify`, `/kids`,
+`/learn name: fact`, `/forget name: words`, `/review [name]`, `/digest`, `/dates`, `/notify`, `/kids`,
 `/status`, `/run`,
 `/replay N`. Scheduled runs respect the usage threshold; `/run` and `/replay` go now regardless.
 Every "Learned about …" message has 👍 Keep / 👎 Wrong buttons; 👎 removes exactly that fact.

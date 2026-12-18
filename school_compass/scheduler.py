@@ -27,11 +27,9 @@ def _who(event: StoredEvent) -> str:
     return " · ".join(parts)
 
 
-def build_digest(events: list[StoredEvent], today: date, days: int) -> str:
-    end = today + timedelta(days=days)
-    header = f"<b>Coming up, {today:%-d %b} – {end:%-d %b}</b>"
+def render_events(events: list[StoredEvent], header: str, empty: str) -> str:
     if not events:
-        return header + "\nNothing on the calendar yet."
+        return f"{header}\n{empty}"
     lines = [header]
     current: date | None = None
     for e in events:
@@ -51,6 +49,12 @@ def build_digest(events: list[StoredEvent], today: date, days: int) -> str:
                 line += f" (by {e.action_due:%-d %b})"
         lines.append(line)
     return "\n".join(lines)
+
+
+def build_digest(events: list[StoredEvent], today: date, days: int) -> str:
+    end = today + timedelta(days=days)
+    return render_events(events, f"<b>Coming up, {today:%-d %b} – {end:%-d %b}</b>",
+                         "Nothing on the calendar yet.")
 
 
 def build_reminder(event: StoredEvent, today: date) -> str:

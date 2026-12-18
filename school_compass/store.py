@@ -140,6 +140,10 @@ class Store:
         )
         return [self._row_to_event(r, rows.description) for r in rows.fetchall()]
 
+    def all_events(self) -> list[StoredEvent]:
+        rows = self._conn.execute("select * from events order by date, start_time, id")
+        return [self._row_to_event(r, rows.description) for r in rows.fetchall()]
+
     def reminders_due(self, today: date) -> list[StoredEvent]:
         rows = self._conn.execute(
             "select * from events where reminded = 0 and action is not null and action != '' "

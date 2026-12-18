@@ -104,6 +104,14 @@ def test_record_event_rich_and_upcoming(tmp_path):
         assert ev.action_due == date(2026, 9, 18) and ev.url == "https://c"
 
 
+def test_all_events_returns_everything_in_date_order(tmp_path):
+    with Store(tmp_path / "state.db") as store:
+        store.record_event(**_ev(title="Later", date=date(2026, 10, 30)))
+        store.record_event(**_ev(title="Past", date=date(2026, 9, 1)))
+        store.record_event(**_ev())
+        assert [r.title for r in store.all_events()] == ["Past", "Sports day", "Later"]
+
+
 def test_legacy_record_event_signature_still_works(tmp_path):
     with Store(tmp_path / "state.db") as store:
         store.record_event("<a@b>", "Sports day", "2026-09-20")

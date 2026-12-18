@@ -10,8 +10,9 @@ from .budget_gate import UsageWindow, fetch_usage
 from .config import Config
 from .notifications import CHANNELS, OPTIONAL_CHANNELS, Notifications
 from .profiles import Profiles
+from .scheduler import render_events
 from .store import Store
-from .telegram import Telegram, escape
+from .telegram import MAX_LEN, Telegram, escape
 
 log = logging.getLogger(__name__)
 
@@ -21,12 +22,26 @@ HELP = """<b>school-compass commands</b>
 /forget name: words — remove facts containing those words
 /review [name] — re-post unconfirmed facts with 👍/👎 buttons
 /digest — what's coming up in the next two weeks
+/dates — every date on record, oldest first
 /notify [channel on|off] — which messages the bot may send
 /kids — the configured kids and sources
 /status — usage windows, last run, counts
 /run — check the mailbox now
 /replay N — re-send everything processed in the last N days
 /help — this list"""
+
+
+def _chunks(text: str, limit: int = MAX_LEN) -> list[str]:
+    chunks: list[str] = []
+    current = ""
+    for line in text.split("\n"):
+        candidate = f"{current}\n{line}" if current else line
+        if current and len(candidate) > limit:
+            chunks.append(current)
+            current = line
+        else:
+            current = candidate
+    return chunks + [current] if current else chunks
 
 
 class Commander:
@@ -63,6 +78,7 @@ class Commander:
             "/help": self._help, "/start": self._help, "/profile": self._profile,
             "/learn": self._learn, "/forget": self._forget, "/kids": self._kids,
             "/review": self._review, "/digest": self._digest, "/notify": self._notify,
+            "/dates": self._dates,
             "/status": self._status, "/run": self._run, "/replay": self._replay,
         }.get(command)
         if handler is None:
@@ -169,6 +185,11 @@ class Commander:
 
     def _digest(self, rest: str) -> None:
         self.digest_now()
+
+    def _dates(self, rest: str) -> None:
+        text = render_events(self._store.all_events(), "<b>All dates</b>", "Nothing recorded yet.")
+        for chunk in _chunks(text):
+            self._telegram.send_html(chunk)
 
     def _kids(self, rest: str) -> None:
         lines = [f"• {escape(k.name)}: {escape(', '.join(k.groups))}" for k in self._config.kids]
