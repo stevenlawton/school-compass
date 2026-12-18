@@ -1,0 +1,28 @@
+From: School Office <office@school.org>
+To: me@gmail.com
+Subject: Trip letter attached
+Date: Fri, 5 Sep 2026 10:00:00 +0100
+Message-ID: <pdf-1@school.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="BOUNDARY"
+
+--BOUNDARY
+Content-Type: text/plain; charset="utf-8"
+
+Please see the attached letter about the museum trip.
+
+--BOUNDARY
+Content-Type: application/pdf; name="Trip Letter.pdf"
+Content-Disposition: attachment; filename="Trip Letter.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKJSBmYWtlIHBkZgo=
+
+--BOUNDARY
+Content-Type: application/x-msdownload; name="evil.exe"
+Content-Disposition: attachment; filename="../evil.exe"
+Content-Transfer-Encoding: base64
+
+TVo=
+
+--BOUNDARY--

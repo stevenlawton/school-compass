@@ -1,0 +1,10 @@
+data/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/
+.mcp.json
+.env.*
+!.env.example
+*.db

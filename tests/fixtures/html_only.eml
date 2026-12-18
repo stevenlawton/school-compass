@@ -1,0 +1,8 @@
+From: Nursery <hello@nursery.org>
+To: me@gmail.com
+Subject: Inset day reminder
+Date: Thu, 4 Sep 2026 08:00:00 +0100
+Message-ID: <html-1@nursery.org>
+Content-Type: text/html; charset="utf-8"
+
+<html><body><p>Hi all,</p><p>Reminder that <b>Friday 30 October</b> is an inset day.</p><style>p{color:red}</style><script>alert(1)</script></body></html>
