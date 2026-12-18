@@ -140,8 +140,11 @@ class Store:
         )
         return [self._row_to_event(r, rows.description) for r in rows.fetchall()]
 
-    def all_events(self) -> list[StoredEvent]:
-        rows = self._conn.execute("select * from events order by date, start_time, id")
+    def events_since(self, start: date) -> list[StoredEvent]:
+        rows = self._conn.execute(
+            "select * from events where date >= ? order by date, start_time, id",
+            (start.isoformat(),),
+        )
         return [self._row_to_event(r, rows.description) for r in rows.fetchall()]
 
     def reminders_due(self, today: date) -> list[StoredEvent]:

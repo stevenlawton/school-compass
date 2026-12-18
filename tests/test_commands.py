@@ -103,16 +103,28 @@ def test_profile_shows_one_or_all(tmp_path):
     assert "Unknown" in telegram.sent[-1][1]
 
 
-def test_dates_lists_every_date_including_past(tmp_path):
+def test_dates_shows_everything_from_three_days_ago_forward(tmp_path):
     cmd, store, profiles, telegram, wake = _commander(tmp_path)
-    store.record_event(message_id="<m>", title="Sports day", date=date(2026, 9, 1),
+    store.record_event(message_id="<m>", title="Long gone", date=date(2026, 9, 1))
+    store.record_event(message_id="<m>", title="Just too old", date=date(2026, 9, 6))
+    store.record_event(message_id="<m>", title="Three days back", date=date(2026, 9, 7),
                        kids=("Alex",), source="School")
     store.record_event(message_id="<m>", title="Nativity", date=date(2026, 12, 17),
                        start_time="14:30")
     cmd.handle(_msg("/dates"))
     text = "\n".join(t for _, t in telegram.sent)
-    assert "Sports day" in text and "Nativity" in text
+    assert "Long gone" not in text and "Just too old" not in text
+    assert "Three days back" in text and "Nativity" in text
     assert "14:30" in text and "Alex" in text
+    assert text.index("Three days back") < text.index("Nativity")
+
+
+def test_dates_cutoff_follows_the_configured_timezone(tmp_path):
+    cmd, store, profiles, telegram, wake = _commander(tmp_path)
+    store.record_event(message_id="<m>", title="Edge", date=date(2026, 9, 6))
+    cmd._now = lambda: datetime(2026, 9, 9, 23, 30, tzinfo=timezone.utc)
+    cmd.handle(_msg("/dates"))
+    assert "Edge" not in "\n".join(t for _, t in telegram.sent)
 
 
 def test_dates_reports_nothing_when_empty(tmp_path):
@@ -124,7 +136,7 @@ def test_dates_reports_nothing_when_empty(tmp_path):
 def test_dates_splits_long_lists_across_messages(tmp_path):
     cmd, store, profiles, telegram, wake = _commander(tmp_path)
     for i in range(200):
-        store.record_event(message_id="<m>", date=date(2026, 9, 1) + timedelta(days=i),
+        store.record_event(message_id="<m>", date=date(2026, 9, 10) + timedelta(days=i),
                            title=f"Event number {i} with a reasonably long title to fill space")
     cmd.handle(_msg("/dates"))
     assert len(telegram.sent) > 1

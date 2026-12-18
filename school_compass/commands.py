@@ -5,6 +5,7 @@ import re
 import threading
 from datetime import datetime, timedelta, timezone
 from typing import Callable
+from zoneinfo import ZoneInfo
 
 from .budget_gate import UsageWindow, fetch_usage
 from .config import Config
@@ -16,13 +17,15 @@ from .telegram import MAX_LEN, Telegram, escape
 
 log = logging.getLogger(__name__)
 
+DATES_LOOKBACK_DAYS = 3
+
 HELP = """<b>school-compass commands</b>
 /profile [name] — facts known about a kid or organisation (all if no name)
 /learn name: fact — add a fact by hand
 /forget name: words — remove facts containing those words
 /review [name] — re-post unconfirmed facts with 👍/👎 buttons
 /digest — what's coming up in the next two weeks
-/dates — every date on record, oldest first
+/dates — every date from three days ago onward, oldest first
 /notify [channel on|off] — which messages the bot may send
 /kids — the configured kids and sources
 /status — usage windows, last run, counts
@@ -187,7 +190,10 @@ class Commander:
         self.digest_now()
 
     def _dates(self, rest: str) -> None:
-        text = render_events(self._store.all_events(), "<b>All dates</b>", "Nothing recorded yet.")
+        today = self._now().astimezone(ZoneInfo(self._config.timezone)).date()
+        start = today - timedelta(days=DATES_LOOKBACK_DAYS)
+        text = render_events(self._store.events_since(start), f"<b>Dates from {start:%-d %b}</b>",
+                             "Nothing recorded from then on.")
         for chunk in _chunks(text):
             self._telegram.send_html(chunk)
 
